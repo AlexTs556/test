@@ -1,0 +1,225 @@
+<?php
+use Magento\Framework\Escaper;
+use OneMoveTwo\Offer\Block\Offer\View\Sidebar;
+
+/**
+ * @var Sidebar $block
+ * @var Escaper $escaper
+ */
+
+$offer = $block->getOffer();
+?>
+
+<!-- Sidebar Order Summary -->
+<div class="offer-sidebar">
+    <div class="order-summary">
+        <h3><?= $escaper->escapeHtml(__('You pay:')) ?>
+            <span class="total-amount"><?= $escaper->escapeHtml($block->formatPrice($block->getTotalAmount())) ?></span>
+        </h3>
+        <p class="tax-info"><?= $escaper->escapeHtml(__('incl. VAT and shipping costs')) ?></p>
+        <p class="savings-info">
+            <strong><?= $escaper->escapeHtml(__('You save')) ?>:
+                <span class="savings-amount"><?= $escaper->escapeHtml($block->formatPrice($block->getDiscountAmount())) ?></span>
+            </strong> <?= $escaper->escapeHtml(__('compared to individual purchase')) ?>
+        </p>
+
+        <p class="delivery-info">
+            <?= $escaper->escapeHtml(__('Estimated delivery date')) ?>
+            <strong><?= $escaper->escapeHtml($block->getExpiryDate()) ?></strong>
+        </p>
+
+        <!-- Payment Methods -->
+        <div class="payment-methods">
+            <img src="https://www.planeo.de/skin/frontend/fn_planeo/default/icons/payment/icon_paypal_sw.svg" alt="<?= $escaper->escapeHtmlAttr(__('PayPal')) ?>" />
+            <img src="https://www.planeo.de/skin/frontend/fn_planeo/default/icons/payment/icon_ec-sw_maestro-sw.svg" alt="<?= $escaper->escapeHtmlAttr(__('Mastercard')) ?>" />
+            <img src="https://www.planeo.de/skin/frontend/fn_planeo/default/icons/payment/icon_ec-sw_visa-sw.svg" alt="<?= $escaper->escapeHtmlAttr(__('Visa')) ?>" />
+            <img src="https://www.planeo.de/skin/frontend/fn_planeo/default/icons/payment/icon_ec-sw_sofort-sw.svg" alt="<?= $escaper->escapeHtmlAttr(__('American Express')) ?>" />
+            <img src="https://www.planeo.de/skin/frontend/fn_planeo/default/icons/payment/icon_vorkasse.svg" alt="<?= $escaper->escapeHtmlAttr(__('Klarna')) ?>" />
+            <img src="https://www.planeo.de/skin/frontend/fn_planeo/default/icons/payment/icon_rechnung-sw.svg" alt="<?= $escaper->escapeHtmlAttr(__('Invoice')) ?>" />
+        </div>
+
+        <!-- Service Features -->
+        <div class="service-features">
+            <div class="feature">
+                <span class="checkmark">✓</span>
+                <?= $escaper->escapeHtml(__('Customer service until 5 PM - personal & close')) ?>
+            </div>
+            <div class="feature">
+                <span class="checkmark">✓</span>
+                <?= $escaper->escapeHtml(__('Storage service for up to 9 months free of charge')) ?>
+            </div>
+            <div class="feature">
+                <span class="checkmark">✓</span>
+                <?= $escaper->escapeHtml(__('DIY videos: Instructions for self-installation')) ?>
+            </div>
+        </div>
+
+        <!-- Contact Support -->
+        <div class="contact-support">
+            <div class="support-avatar">
+                <img src="<?= $escaper->escapeUrl($block->getSellerFoto()) ?>"
+                     alt="<?= $escaper->escapeHtmlAttr(__('Support')) ?>" />
+            </div>
+            <div class="support-info">
+                <p><strong><?= $escaper->escapeHtml(__('Do you have questions?')) ?></strong></p>
+                <p class="support-phone">📞 <?= $escaper->escapeHtml($block->getSupportPhone()) ?></p>
+                <p class="support-hours">
+                    <?= $escaper->escapeHtml(__('MON - FRI 8 AM to 5 PM')) ?><br>
+                    <?= $escaper->escapeHtml(__('SAT 9 AM to 2 PM')) ?>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final Order Summary -->
+    <div class="final-summary">
+        <table class="summary-table">
+            <tr>
+                <td><?= $escaper->escapeHtml(__('Subtotal:')) ?></td>
+                <td><?= $escaper->escapeHtml($block->formatPrice($block->getSubtotal())) ?></td>
+            </tr>
+            <tr>
+                <td><?= $escaper->escapeHtml(__('Packaging and shipping:')) ?></td>
+                <td><?= $escaper->escapeHtml($block->formatPrice($block->getShippingAmount())) ?></td>
+            </tr>
+
+            <?php if ($block->getDepositAmount() > 0): ?>
+                <tr>
+                    <td><?= $escaper->escapeHtml(__('Deposit Amount:')) ?></td>
+                    <td><?= $escaper->escapeHtml($block->formatPrice($block->getDepositAmount())) ?></td>
+                </tr>
+                <tr>
+                    <td><?= $escaper->escapeHtml(__('Remaining Balance:')) ?></td>
+                    <td><?= $escaper->escapeHtml($block->formatPrice($block->getRemainingBalance())) ?></td>
+                </tr>
+            <?php endif; ?>
+            <tr class="total-row">
+                <td><strong><?= $escaper->escapeHtml(__('Total amount:')) ?></strong></td>
+                <td><strong><?= $escaper->escapeHtml($block->formatPrice($block->getTotalAmount())) ?></strong></td>
+            </tr>
+        </table>
+
+        <button id="accept-offer-btn" class="btn btn-primary order-now-btn btn-large" type="button"
+                data-offer-id="<?= $escaper->escapeHtmlAttr($offer ? $offer->getEntityId() : '') ?>" data-quote-id="<?= $escaper->escapeHtmlAttr($block->getOfferQuoteId()) ?>">
+            <?= $escaper->escapeHtml(__('ORDER NOW')) ?>
+        </button>
+
+        <p class="savings-note">
+            <?= $escaper->escapeHtml(__('You save')) ?>
+            <strong><?= $escaper->escapeHtml($block->formatPrice($block->getDiscountAmount())) ?></strong>
+            <?= $escaper->escapeHtml(__('compared to individual purchase')) ?>
+        </p>
+    </div>
+</div>
+
+<script>
+    // Accept Offer functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const acceptOfferBtn = document.getElementById('accept-offer-btn');
+        const modal = document.getElementById('offer-strategy-modal');
+        const modalOverlay = modal.querySelector('.modal-overlay');
+        const modalClose = modal.querySelector('.modal-close');
+        const modalCancel = modal.querySelector('.modal-cancel');
+        const modalConfirm = modal.querySelector('.modal-confirm');
+        const strategyOptions = modal.querySelectorAll('.strategy-option');
+
+        let selectedStrategy = 'merge'; // Default strategy
+
+        // Strategy option selection
+        strategyOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                strategyOptions.forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedStrategy = this.getAttribute('data-strategy');
+
+                // Update checkmarks
+                strategyOptions.forEach(opt => {
+                    const icon = opt.querySelector('.option-icon');
+                    icon.textContent = opt.classList.contains('selected') ? '✓' : '';
+                });
+            });
+        });
+
+        // Close modal functions
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        modalOverlay.addEventListener('click', closeModal);
+        modalClose.addEventListener('click', closeModal);
+        modalCancel.addEventListener('click', closeModal);
+
+        // Apply offer function
+        function applyOffer(mode) {
+            const offerId = acceptOfferBtn.getAttribute('data-offer-id');
+            const formKey = hyva.getFormKey();
+            const applyOfferUrl = "/offer/cart/applyOffer";
+
+            // Show loading state
+            modalConfirm.disabled = true;
+            modalConfirm.textContent = '<?= $escaper->escapeJs(__('Processing...')) ?>';
+
+
+            console.log('ffffffffffffffffffffffffffff');
+
+            // Make API call to apply offer
+            fetch(applyOfferUrl, {
+                "method": 'POST',
+                "headers": {
+                    "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+                },
+                "body": "form_key=" + formKey + "&offer_id=" + offerId + "&mode=" + mode,
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Redirect to cart page
+                    window.location.href = data.redirectUrl || '/checkout/cart';
+                } else {
+                    // Show error
+                    alert(data.message || '<?= $escaper->escapeJs(__('An error occurred while applying the offer')) ?>');
+                    modalConfirm.disabled = false;
+                    modalConfirm.textContent = '<?= $escaper->escapeJs(__('Confirm')) ?>';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('<?= $escaper->escapeJs(__('An error occurred while applying the offer')) ?>');
+                modalConfirm.disabled = false;
+                modalConfirm.textContent = '<?= $escaper->escapeJs(__('Confirm')) ?>';
+            });
+        }
+
+        // Confirm button click
+        modalConfirm.addEventListener('click', function() {
+            applyOffer(selectedStrategy);
+        });
+
+        // Accept offer button click
+        acceptOfferBtn.addEventListener('click', function() {
+            const checkCartStatusUrl = "/offer/cart/status";
+
+            // Check if the cart has items
+            fetch(checkCartStatusUrl, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.hasItems) {
+                        // Show modal if cart has items
+                        modal.style.display = 'block';
+                    } else {
+                        // Apply offer directly if cart is empty
+                        applyOffer('merge');
+                    }
+                } else {
+                    alert(data.message || '<?= $escaper->escapeJs(__('An error occurred while checking cart status')) ?>');
+                }
+            });
+        });
+    });
+</script>

@@ -1,0 +1,174 @@
+<?php
+use Magento\Framework\Escaper;
+use OneMoveTwo\Offer\Block\Offer\View\Items;
+
+/**
+ * @var Items $block
+ * @var Escaper $escaper
+ */
+
+$offerItems = $block->getOfferItems();
+
+?>
+
+
+<div class="offer-products-table">
+    <table class="table">
+        <thead>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Product')) ?></th>
+            <th><?= $escaper->escapeHtml(__('Quantity')) ?></th>
+            <th><?= $escaper->escapeHtml(__('Unit Price')) ?></th>
+            <th><?= $escaper->escapeHtml(__('Total')) ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php if (empty($offerItems)): ?>
+            <tr>
+                <td colspan="4"><?= $escaper->escapeHtml(__('No items in this offer')) ?></td>
+            </tr>
+        <?php else: ?>
+            <?php foreach ($offerItems as $index => $item): ?>
+                <tr class="offer-item">
+                    <td class="product-info">
+                        <div class="product-image">
+                            <img src="<?= $escaper->escapeUrl($block->getProductImage($item)) ?>" alt="<?= $escaper->escapeHtmlAttr(__('Product Image')) ?>" />
+                        </div>
+                        <div class="product-details">
+                            <h4><?= $escaper->escapeHtml($item->getName()) ?></h4>
+                            <p class="product-description"><?= $escaper->escapeHtml($item->getDescription() ?: __('No description available')) ?></p>
+                            <p class="product-sku"><strong><?= $escaper->escapeHtml(__('Article Number:')) ?></strong> <?= $escaper->escapeHtml($item->getSku()) ?></p>
+
+                            <?php if ($item->hasConfiguration()): ?>
+                                <button class="btn-link product-config-toggle" type="button" onclick="toggleProductConfig(<?= $index ?>)">
+                                    <span class="toggle-icon">▼</span> <?= $escaper->escapeHtml(__('View Configuration')) ?>
+                                </button>
+                            <?php endif; ?>
+                        </div>
+                    </td>
+                    <td class="quantity">
+                        <?= $escaper->escapeHtml($item->getQty()) ?>
+                        <?php if ($item->getQtyLabel()): ?>
+                            <br><?= $escaper->escapeHtml($item->getQtyLabel()) ?>
+                        <?php endif; ?>
+                    </td>
+                    <td class="unit-price">
+                        <?php if ($item->getOriginalPrice() && $item->getOriginalPrice() > $item->getPrice()): ?>
+                            <span class="original-price"><?= $escaper->escapeHtml($block->formatPrice($item->getOriginalPrice())) ?></span>
+                        <?php endif; ?>
+                        <span class="current-price"><?= $escaper->escapeHtml($block->formatPrice($item->getPrice())) ?></span>
+                    </td>
+                    <td class="total-price">
+                        <?php if ($item->getDiscountAmount() > 0): ?>
+                            <div class="price-savings">
+                                <?= $escaper->escapeHtml(__('Saved:')) ?> <span class="savings-amount"><?= $escaper->escapeHtml($block->formatPrice($item->getDiscountAmount())) ?></span>
+                            </div>
+                        <?php endif; ?>
+                        <strong><?= $escaper->escapeHtml($block->formatPrice($item->getRowTotal())) ?></strong>
+                    </td>
+                </tr>
+
+                <?php if ($item->getCustomization() || $item->getCustomerNote() || $item->getAttachments()): ?>
+                    <tr class="product-configuration-row" id="config-<?= $index ?>" style="display: none;">
+                        <td colspan="4">
+                            <div class="product-configuration-details">
+                                <?php if ($item->getCustomerNote()): ?>
+                                    <div class="config-notes">
+                                        <div class="config-note">
+                                            <label><?= $escaper->escapeHtml(__('Customer Note:')) ?></label>
+                                            <div class="note-content"><?= $escaper->escapeHtml($item->getCustomerNote()) ?></div>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php if ($item->getCustomization()): ?>
+                                    <div class="config-customization">
+                                        <h5><?= $escaper->escapeHtml(__('Product Customization')) ?></h5>
+                                        <table class="customization-table">
+                                            <thead>
+                                            <tr>
+                                                <th><?= $escaper->escapeHtml(__('Attribute')) ?></th>
+                                                <th><?= $escaper->escapeHtml(__('Standard')) ?></th>
+                                                <th><?= $escaper->escapeHtml(__('Customization')) ?></th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            <?php foreach ($block->unSerializeItemCustomization($item->getCustomization()) as $attr): ?>
+                                                <tr>
+                                                    <td><?= $escaper->escapeHtml($attr['attribute']) ?></td>
+                                                    <td><?= $escaper->escapeHtml($attr['standard']) ?></td>
+                                                    <td><?= $escaper->escapeHtml($attr['custom']) ?></td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php if ($item->getAttachments()): ?>
+                                    <div class="config-files">
+                                        <h5><?= $escaper->escapeHtml(__('Sketches & Files')) ?></h5>
+                                        <div class="files-list">
+                                            <?php foreach ($item->getAttachments() as $file): ?>
+                                                <div class="file-item">
+                                                    <span class="file-icon">📄</span>
+                                                    <span class="file-name"><?= $escaper->escapeHtml($file['file_name']) ?></span>
+                                                    <span class="file-size"><?= $escaper->escapeHtml($file['file_size']) ?></span>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        <?php endif; ?>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function toggleProductConfig(index) {
+        const configRow = document.getElementById('config-' + index);
+        const toggleBtn = event.currentTarget;
+        const icon = toggleBtn.querySelector('.toggle-icon');
+
+        if (configRow.style.display === 'none') {
+            configRow.style.display = 'table-row';
+            icon.textContent = '▲';
+            toggleBtn.innerHTML = '<span class="toggle-icon">▲</span> <?= $escaper->escapeJs(__('Hide Configuration')) ?>';
+        } else {
+            configRow.style.display = 'none';
+            icon.textContent = '▼';
+            toggleBtn.innerHTML = '<span class="toggle-icon">▼</span> <?= $escaper->escapeJs(__('View Configuration')) ?>';
+        }
+    }
+
+    function toggleAllProductDetails() {
+        const configRows = document.querySelectorAll('.product-configuration-row');
+        const toggleBtns = document.querySelectorAll('.product-config-toggle');
+        let anyVisible = false;
+
+        configRows.forEach(row => {
+            if (row.style.display !== 'none') {
+                anyVisible = true;
+            }
+        });
+
+        configRows.forEach((row, index) => {
+            if (anyVisible) {
+                row.style.display = 'none';
+                if (toggleBtns[index]) {
+                    toggleBtns[index].innerHTML = '<span class="toggle-icon">▼</span> <?= $escaper->escapeJs(__('View Configuration')) ?>';
+                }
+            } else {
+                row.style.display = 'table-row';
+                if (toggleBtns[index]) {
+                    toggleBtns[index].innerHTML = '<span class="toggle-icon">▲</span> <?= $escaper->escapeJs(__('Hide Configuration')) ?>';
+                }
+            }
+        });
+    }
+</script>

@@ -1,0 +1,183 @@
+<?php
+/**
+ * @var \OneMoveTwo\Offer\Block\Offer\View\Chat $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$offerId = $block->getOfferId();
+$messages = $block->getChatMessages();
+?>
+
+<div x-data="offerChatPopup()">
+    <div
+        x-show="isOpen"
+        @click.self="closePopup()"
+        class="fixed inset-0 bg-black bg-opacity-50 z-50"
+        style="display: none;"
+        x-cloak
+    >
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div @click.stop class="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[80vh] flex flex-col">
+                <div class="flex justify-between items-center p-4 border-b">
+                    <h3 class="text-lg font-semibold"><?= __('Questions About Offer') ?></h3>
+                    <button @click="closePopup()" class="text-gray-500 hover:text-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div x-ref="messagesContainer" class="flex-1 p-4 overflow-y-auto" style="max-height: 500px;">
+                    <template x-for="(message, index) in messages" :key="index">
+                        <div class="mb-3" :class="message.type === 'customer' ? 'text-right' : 'text-left'">
+                            <div class="inline-block p-3 rounded-lg max-w-xs"
+                                 :class="message.type === 'customer' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800'">
+                                <p class="text-sm" x-text="message.message"></p>
+                                <small class="text-xs opacity-70" x-text="message.time"></small>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="p-4 border-t">
+                    <form @submit.prevent="sendMessage()" class="flex gap-2">
+                        <textarea
+                            x-model="messageText"
+                            @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); sendMessage(); }"
+                            class="flex-1 p-2 border border-gray-300 rounded resize-none text-sm"
+                            rows="2"
+                            placeholder="<?= __('Type your message...') ?>"
+                            maxlength="1000"
+                            :disabled="isSending"
+                            required></textarea>
+                        <button
+                            type="submit"
+                            :disabled="isSending"
+                            class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50 text-sm"
+                            x-text="isSending ? '<?= __('Sending...') ?>' : '<?= __('Send') ?>'">
+                        </button>
+                    </form>
+                    <div
+                        x-show="statusMessage"
+                        x-text="statusMessage"
+                        class="text-sm mt-2"
+                        :class="statusType === 'success' ? 'text-green-600' : 'text-red-600'">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function offerChatPopup() {
+        return {
+            isOpen: false,
+            isSending: false,
+            messageText: '',
+            statusMessage: '',
+            statusType: '',
+            offerId: '<?= $escaper->escapeJs($offerId) ?>',
+            messages: <?= json_encode(array_map(function($msg) {
+                return [
+                    'type' => $msg['type'],
+                    'message' => $msg['message'],
+                    'time' => date('H:i', strtotime($msg['time']))
+                ];
+            }, $messages)) ?>,
+
+            init() {
+                const questionsBtn = document.getElementById('questions-about-offer-btn');
+                if (questionsBtn) {
+                    questionsBtn.addEventListener('click', () => {
+                        this.openPopup();
+                    });
+                }
+            },
+
+            openPopup() {
+                this.isOpen = true;
+                this.$nextTick(() => {
+                    this.scrollToBottom();
+                });
+            },
+
+            closePopup() {
+                this.isOpen = false;
+            },
+
+            scrollToBottom() {
+                if (this.$refs.messagesContainer) {
+                    this.$refs.messagesContainer.scrollTop = this.$refs.messagesContainer.scrollHeight;
+                }
+            },
+
+            async sendMessage() {
+                const message = this.messageText.trim();
+                if (!message || this.isSending) return;
+
+                this.isSending = true;
+
+                const formData = new FormData();
+                formData.append('offer_id', this.offerId);
+                formData.append('message', message);
+                formData.append('form_key', hyva.getFormKey());
+
+                try {
+                    const response = await fetch('<?= $escaper->escapeJs($block->getSendMessageUrl()) ?>', {
+                        method: 'POST',
+                        body: formData,
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.addMessageToChat(message, 'customer');
+                        this.messageText = '';
+                        this.showStatus('<?= __('Message sent successfully') ?>', 'success');
+                    } else {
+                        this.showStatus(data.message || '<?= __('Error sending message') ?>', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    this.showStatus('<?= __('Error sending message') ?>', 'error');
+                } finally {
+                    this.isSending = false;
+                }
+            },
+
+            addMessageToChat(message, senderType) {
+                const now = new Date();
+                const time = now.toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                });
+
+                this.messages.push({
+                    type: senderType,
+                    message: message,
+                    time: time
+                });
+
+                this.$nextTick(() => {
+                    this.scrollToBottom();
+                });
+            },
+
+            showStatus(message, type) {
+                this.statusMessage = message;
+                this.statusType = type;
+
+                setTimeout(() => {
+                    this.statusMessage = '';
+                }, 3000);
+            }
+        }
+    }
+</script>
+
+<style>
+    [x-cloak] {
+        display: none !important;
+    }
+</style>

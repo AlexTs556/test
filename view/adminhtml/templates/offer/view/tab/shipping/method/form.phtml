@@ -1,0 +1,148 @@
+
+<?php /** @var \Magento\Sales\Block\Adminhtml\Order\Create\Shipping\Method\Form $block */ ?>
+<?php $_shippingRateGroups = $block->getShippingRates(); ?>
+<?php
+// @codingStandardsIgnoreLine TODO: replace helper with view-model
+$taxHelper = $this->helper(\Magento\Tax\Helper\Data::class);
+?>
+<?php $radioProperty = 'name="quote[shipping_method]" type="radio" onclick="quote.setShippingMethod(this.value)"' ?>
+<?php if ($_shippingRateGroups): ?>
+    <div id="quote-shipping-method-choose" style="display:none">
+        <dl class="admin__quote-shipment-methods">
+            <?php foreach ($_shippingRateGroups as $code => $_rates): ?>
+                <?php $carierName = $escaper->escapeHtml($block->getCarrierName($code)); ?>
+                <dt class="admin__quote-shipment-methods-title"><?= $escaper->escapeHtml($carierName) ?></dt>
+                <dd class="admin__quote-shipment-methods-options">
+                    <ul class="admin__quote-shipment-methods-options-list">
+                        <?php foreach ($_rates as $_rate): ?>
+                            <?php
+                            if ($_rate->getMethodTitle()) {
+                                $methodTitle = $escaper->escapeHtml($_rate->getMethodTitle());
+                            } else {
+                                $methodTitle = $escaper->escapeHtml($_rate->getMethodDescription());
+                            }
+                            ?>
+                            <?php $_code = $_rate->getCode() ?>
+                            <li class="admin__field-option">
+                                <?php if ($_rate->getErrorMessage()): ?>
+                                    <div class="messages">
+                                        <div class="message message-error error">
+                                            <div><?= $escaper->escapeHtml($_rate->getErrorMessage()) ?></div>
+                                        </div>
+                                    </div>
+                                <?php else: ?>
+                                    <?php $_checked = $block->isMethodActive($_code) ? 'checked="checked"' : '' ?>
+                                    <input <?= /* @noEscape */ $radioProperty ?> <?= $escaper->escapeHtml($_checked) ?>
+                                        value="<?= $escaper->escapeHtml($_code) ?>"
+                                        id="s_method_<?= $escaper->escapeHtml($_code) ?>"
+                                        class="admin__control-radio"
+                                    />
+                                    <label class="admin__field-label"
+                                           for="s_method_<?= $escaper->escapeHtml($_code) ?>">
+                                        <?= $escaper->escapeHtml($methodTitle) ?>
+                                        -
+                                        <strong>
+                                            <?php $_excl = $block->getShippingPrice(
+                                                $_rate->getPrice(),
+                                                $taxHelper->displayShippingPriceIncludingTax()
+                                            ); ?>
+                                            <?php $_incl = $block->getShippingPrice($_rate->getPrice(), true); ?>
+
+                                            <?= /* @noEscape */ $_excl; ?>
+                                            <?php if ($taxHelper->displayShippingBothPrices() && $_incl != $_excl): ?>
+                                                (<?= $escaper->escapeHtml(__('Incl. Tax')); ?>
+                                                <?= /* @noEscape */ $_incl; ?>)
+                                            <?php endif; ?>
+                                        </strong>
+                                    </label>
+                                <?php endif ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </dd>
+            <?php endforeach; ?>
+        </dl>
+    </div>
+    <?php if ($_rate = $block->getActiveMethodRate()): ?>
+        <?php
+        if ($_rate->getMethodTitle()) {
+            $methodTitle = $escaper->escapeHtml($_rate->getMethodTitle());
+        } else {
+            $methodTitle = $escaper->escapeHtml($_rate->getMethodDescription());
+        }
+        ?>
+        <div id="quote-shipping-method-info" class="quote-shipping-method-info">
+            <dl class="admin__quote-shipment-methods">
+                <dt class="admin__quote-shipment-methods-title">
+                    <?= $escaper->escapeHtml($block->getCarrierName($_rate->getCarrier())) ?>
+                </dt>
+                <dd class="admin__quote-shipment-methods-options">
+                    <?= $escaper->escapeHtml($methodTitle) ?>
+                    -
+                    <strong>
+                        <?php $_excl = $block->getShippingPrice(
+                            $_rate->getPrice(),
+                            $taxHelper->displayShippingPriceIncludingTax()
+                        ); ?>
+                        <?php $_incl = $block->getShippingPrice($_rate->getPrice(), true); ?>
+
+                        <?= /* @noEscape */ $_excl; ?>
+                        <?php if ($taxHelper->displayShippingBothPrices() && $_incl != $_excl): ?>
+                            (<?= $escaper->escapeHtml(__('Incl. Tax')); ?><?= /* @noEscape */ $_incl; ?>)
+                        <?php endif; ?>
+                    </strong>
+                </dd>
+            </dl>
+            <a href="#"
+               id="change-shipping-method"
+               onclick="$('quote-shipping-method-info').hide();$('quote-shipping-method-choose').show();return false"
+               class="action-default">
+                <span><?= $escaper->escapeHtml(__('Click to change shipping method')) ?></span>
+            </a>
+        </div>
+    <?php else: ?>
+        <script>
+            require(['prototype'], function () {
+                $('quote-shipping-method-choose').show();
+            });
+        </script>
+    <?php endif; ?>
+<?php elseif ($block->getIsRateRequest()): ?>
+    <div class="quote-shipping-method-summary">
+        <strong class="quote-shipping-method-not-available">
+            <?= $escaper->escapeHtml(__('Sorry, no quotes are available for this quote.')) ?>
+        </strong>
+    </div>
+<?php else: ?>
+    <div id="quote-shipping-method-summary" class="quote-shipping-method-summary">
+        <a href="#" onclick="quote.loadShippingRates();return false" class="action-default">
+            <span><?= $escaper->escapeHtml(__('Get shipping methods and rates')) ?></span>
+        </a>
+        <input type="hidden" name="quote[has_shipping]" value=""/>
+    </div>
+<?php endif; ?>
+
+
+
+<div style="display: none;" id="shipping-method-overlay" class="quote-methods-overlay">
+    <span><?= $escaper->escapeHtml(__('You don\'t need to select a shipping method.')) ?></span>
+</div>
+
+
+<br>
+<div>
+    <button type ="button" onclick="quote.loadShippingRates()" class="action-default" alt="refresh">
+        <span><?= $escaper->escapeHtml(__('Refresh Shipping Rates')) ?></span>
+    </button>
+</div>
+<?php if ($block->getActiveMethodRate()): ?>
+    <br>
+    <div>
+        <button type ="button"
+                onclick="quote.removeSelectedShippingMethod()"
+                class="action-default"
+                alt="remove-shipping">
+            <span><?= $escaper->escapeHtml(__('Remove Selected Shipping Method')) ?></span>
+        </button>
+    </div>
+<?php endif; ?>

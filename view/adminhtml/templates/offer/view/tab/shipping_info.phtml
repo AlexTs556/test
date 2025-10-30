@@ -1,0 +1,154 @@
+<?php
+/** @var OneMoveTwo\Offer\Block\Adminhtml\Offer\View\Tab\ShippingInfo $block */
+/** @var Magento\Framework\Escaper $escaper */
+
+// Get parameters from the block
+$shippingParameters = $block->getShippingParameters();
+?>
+
+<div class="admin-form-container" id="offer-shipping_tab_info">
+    <div class="form-header">
+        <span><?= __('Shipping Information') ?></span>
+        <div class="method-checkbox-container">
+            <input type="checkbox"
+                   name="offer_shipping[use_offer_shipping]"
+                   id="use_offer_shipping"
+                   value="1"
+                <?= $block->getOffer()->getShippingMethod() ? 'checked' : '' ?>>
+            <label for="use_offer_shipping"><?= $escaper->escapeHtml(__('Use Offer Shipping')) ?></label>
+        </div>
+    </div>
+
+    <div class="form-content" id="shipping-form-content">
+        <form id="offer_shipping_info"
+              action="<?= $escaper->escapeUrl($block->getLoadBlockUrl($block->getOffer()->getEntityId()))?>"
+              data-mage-init='{"offerFormShipping": {
+                  "saveUrl": "<?= $block->getSaveShippingUrl()?>"
+              }}'>
+
+            <?= $block->getBlockHtml('formkey') ?>
+
+            <input name="offer_shipping[shipping_name]" type="hidden" value="<?= $block->getOfferShippingCode()?>">
+
+            <!-- Shipping Price -->
+            <div class="form-row">
+                <div class="form-label"><?= $escaper->escapeHtml(__('Shipping Price')) ?></div>
+                <div class="form-field">
+                    <div class="form-field-inline">
+                        <input type="number"
+                               name="offer_shipping[shipping_price]"
+                               class="form-control form-control-small"
+                               placeholder="99.00"
+                               step="0.01"
+                               min="0"
+                               id="shipping_price"
+                               value="<?= $escaper->escapeHtml($block->getOffer()->getShippingPrice())?>">
+                        <span>€</span>
+                        <div class="checkbox-container">
+                            <input type="checkbox"
+                                   name="offer_shipping[shipping_free]"
+                                   id="shipping_free"
+                                   value="1"
+                                <?= $block->getOffer()->getShippingFree() ? 'checked' : '' ?>>
+                            <label for="shipping_free"><?= $escaper->escapeHtml(__('Free Shipping')) ?></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carrier Name -->
+            <div class="form-row">
+                <div class="form-label"><?= $escaper->escapeHtml(__('Carrier Name')) ?></div>
+                <div class="form-field">
+                    <input type="text"
+                           name="offer_shipping[carrier_name]"
+                           class="form-control form-control-wide"
+                           id="carrier_name"
+                           placeholder="<?= $escaper->escapeHtmlAttr(__('DHL, FedEx, UPS, etc.')) ?>"
+                           value="<?= $escaper->escapeHtml($shippingParameters['carrier_name'] ?? '')?>">
+                    <div class="field-note"><?= $escaper->escapeHtml(__('Name of the shipping carrier')) ?></div>
+                </div>
+            </div>
+
+            <!-- Delivery Time -->
+            <div class="form-row">
+                <div class="form-label"><?= $escaper->escapeHtml(__('Delivery Time')) ?></div>
+                <div class="form-field">
+                    <input type="text"
+                           name="offer_shipping[delivery_time]"
+                           class="form-control form-control-medium"
+                           id="delivery_time"
+                           placeholder="<?= $escaper->escapeHtmlAttr(__('1-3 business days, 2 weeks, etc.')) ?>"
+                           value="<?= $escaper->escapeHtml($shippingParameters['delivery_time'] ?? '')?>">
+                    <div class="field-note"><?= $escaper->escapeHtml(__('Expected delivery time')) ?></div>
+                </div>
+            </div>
+
+            <!-- Additional Notes -->
+            <div class="form-row">
+                <div class="form-label"><?= $escaper->escapeHtml(__('Additional Notes')) ?></div>
+                <div class="form-field">
+                    <textarea name="offer_shipping[additional_notes]"
+                              class="form-control form-control-wide textarea-large"
+                              id="shipping_notes"
+                              placeholder="<?= $escaper->escapeHtmlAttr(__('Additional shipping notes')) ?>"><?= $escaper->escapeHtml($shippingParameters['additional_notes'] ?? '')?></textarea>
+                    <div class="field-note"><?= $escaper->escapeHtml(__('Additional information about shipping')) ?></div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary" id="save_shipping_button">
+                    <?= $escaper->escapeHtml(__('Save and Continue')) ?>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script type="text/javascript">
+    require(['jquery'], function($) {
+        $(document).ready(function() {
+            var $useOfferShipping = $('#use_offer_shipping');
+            var $formContent = $('#shipping-form-content');
+            var $shippingPrice = $('#shipping_price');
+            var $shippingFree = $('#shipping_free');
+
+            var $formElements = $formContent.find('input, select, textarea, button').not($useOfferShipping);
+
+            function toggleFormState() {
+                var isEnabled = $useOfferShipping.is(':checked');
+
+                if (isEnabled) {
+                    $formContent.removeClass('disabled');
+                    $formElements.prop('disabled', false);
+                    handleFreeShippingState();
+                } else {
+                    $formContent.addClass('disabled');
+                    $formElements.prop('disabled', true);
+                }
+            }
+
+            function handleFreeShippingState() {
+                if ($shippingFree.is(':checked')) {
+                    $shippingPrice.val('0').prop('disabled', true);
+                } else {
+                    $shippingPrice.prop('disabled', false);
+                }
+            }
+
+            $useOfferShipping.on('change', function() {
+                toggleFormState();
+            });
+
+            $shippingFree.on('change', function() {
+                if (!$useOfferShipping.is(':checked')) return;
+                handleFreeShippingState();
+            });
+
+            toggleFormState();
+        });
+    });
+</script>
+
+

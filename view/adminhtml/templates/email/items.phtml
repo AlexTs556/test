@@ -1,0 +1,37 @@
+<?php
+/** @var \OneMoveTwo\Offer\Block\Email\Items $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+$items = $block->getOfferItems();
+?>
+<?php if (count($items) > 0): ?>
+<table class="offer-items" cellspacing="0" cellpadding="0" border="0" width="100%">
+    <thead>
+        <tr>
+            <th align="left" width="40%"><?= $escaper->escapeHtml(__('Product')) ?></th>
+            <th align="center" width="15%"><?= $escaper->escapeHtml(__('SKU')) ?></th>
+            <th align="center" width="15%"><?= $escaper->escapeHtml(__('Qty')) ?></th>
+            <th align="right" width="15%"><?= $escaper->escapeHtml(__('Price')) ?></th>
+            <th align="right" width="15%"><?= $escaper->escapeHtml(__('Subtotal')) ?></th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php foreach ($items as $item): ?>
+        <tr>
+            <td align="left" valign="top">
+                <?= $escaper->escapeHtml($item->getName()) ?>
+                <?php if ($item->getDescription()): ?>
+                <br /><small><?= $escaper->escapeHtml($item->getDescription()) ?></small>
+                <?php endif; ?>
+            </td>
+            <td align="center" valign="top"><?= $escaper->escapeHtml($item->getSku()) ?></td>
+            <td align="center" valign="top"><?= $escaper->escapeHtml($item->getQty()) ?></td>
+            <td align="right" valign="top"><?= $escaper->escapeHtml($block->formatPrice($item->getPrice())) ?></td>
+            <td align="right" valign="top"><?= $escaper->escapeHtml($block->formatPrice($item->getRowTotal())) ?></td>
+        </tr>
+        <?php endforeach; ?>
+    </tbody>
+</table>
+<?php else: ?>
+<p><?= $escaper->escapeHtml(__('No items in this offer.')) ?></p>
+<?php endif; ?>

@@ -1,0 +1,29 @@
+<?php
+/** @var \OneMoveTwo\Offer\Block\Email\Totals $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+$totals = $block->getTotals();
+?>
+<?php if (count($totals) > 0): ?>
+<table class="offer-totals" cellspacing="0" cellpadding="0" border="0" width="100%">
+    <tbody>
+        <?php foreach ($totals as $total): ?>
+        <tr<?= $total['is_grand'] ? ' class="grand-total"' : '' ?>>
+            <th align="right" width="85%" scope="row" style="<?= $total['is_grand'] ? 'font-weight: bold;' : '' ?>">
+                <?= $escaper->escapeHtml($total['label']) ?>
+            </th>
+            <td align="right" width="15%" style="<?= $total['is_grand'] ? 'font-weight: bold;' : '' ?>">
+                <?= $escaper->escapeHtml($block->formatPrice($total['value'])) ?>
+            </td>
+        </tr>
+        <?php endforeach; ?>
+    </tbody>
+</table>
+<?php endif; ?>
+
+<?php if ($block->getOffer() && $block->getOffer()->getDepositAmount() > 0): ?>
+<div class="deposit-info" style="margin-top: 10px; padding: 5px; border: 1px solid #ccc;">
+    <p><strong><?= $escaper->escapeHtml(__('Deposit Required')) ?></strong></p>
+    <p><?= $escaper->escapeHtml(__('A deposit of %1 is required for this offer.', $block->formatPrice($block->getOffer()->getDepositAmount()))) ?></p>
+</div>
+<?php endif; ?>

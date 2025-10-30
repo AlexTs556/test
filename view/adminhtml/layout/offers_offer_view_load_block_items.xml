@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <block class="OneMoveTwo\Offer\Block\Adminhtml\Offer\View\Items\OfferItems" template="OneMoveTwo_Offer::offer/view/items.phtml" name="items">
+                <block class="OneMoveTwo\Offer\Block\Adminhtml\Offer\View\Items\Grid" template="OneMoveTwo_Offer::offer/view/items/grid.phtml" name="items_grid">
+                    <block class="Magento\Backend\Block\Template" template="OneMoveTwo_Offer::offer/view/items/grid/thead.phtml" name="items_grid_thead"/>
+                    <block class="Magento\Backend\Block\Template" template="OneMoveTwo_Offer::offer/view/items/grid/tbody.phtml" name="items_grid_tbody"/>
+                    <block class="Magento\Backend\Block\Template" template="OneMoveTwo_Offer::offer/view/items/grid/tfoot.phtml" name="items_grid_tfoot"/>
+                </block>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

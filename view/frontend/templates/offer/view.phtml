@@ -1,0 +1,827 @@
+<?php
+/**
+ * @var \OneMoveTwo\Offer\Block\Offer\View $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+$offer = $block->getOffer();
+?>
+
+<div class="offer-view-container">
+    <div class="offer-main-content">
+        <!-- Header Section -->
+        <div class="offer-header">
+            <div class="offer-greeting">
+                <h2><?= $escaper->escapeHtml(__('Hello,')) ?></h2>
+                <p><?= $escaper->escapeHtml(__('Thank you for your inquiry. Here I am sending you the offer.')) ?></p>
+                <p>
+                    <?= $escaper->escapeHtml(__('You have until')) ?>
+                    <strong><?= $escaper->escapeHtml($block->getValidUntilDate() . ' - 11:59 PM') ?></strong>
+                    <?= $escaper->escapeHtml(__('to accept the offer (while supplies last).')) ?>
+                </p>
+                <p><?= $escaper->escapeHtml(__('If you have any questions, please feel free to contact me.')) ?></p>
+
+                <div class="offer-seller-info">
+                    <div class="seller-avatar">
+                        <img src="<?= $escaper->escapeUrl($block->getSellerFoto()) ?>"
+                             alt="<?= $escaper->escapeHtmlAttr(__('Stefan Bergen')) ?>" />
+                    </div>
+                    <div class="seller-details">
+                        <p><strong><?= $escaper->escapeHtml(__('Best regards')) ?></strong></p>
+                        <p><?= $escaper->escapeHtml($block->getSellerName()) ?> | <?= $escaper->escapeHtml(__('planeo.de')) ?></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="offer-number-date">
+                <p><strong><?= $escaper->escapeHtml(__('Offer Number:')) ?></strong> <?= $escaper->escapeHtml($offer ? $offer->getIncrementId() : '') ?></p>
+                <p><strong><?= $escaper->escapeHtml(__('Valid until:')) ?></strong> <?= $escaper->escapeHtml($block->getValidUntilDate()) ?></p>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="offer-action-buttons">
+            <button class="btn btn-secondary offer-details-btn" type="button" onclick="toggleAllProductDetails()">
+                <?= $escaper->escapeHtml(__('VIEW PRODUCT DETAILS')) ?> ▶
+            </button>
+            <button
+                id="questions-about-offer-btn"
+                class="btn btn-secondary offer-questions-btn"
+                type="button"
+                @click="$dispatch('open-chat')"
+            >
+                <?= $escaper->escapeHtml(__('QUESTIONS ABOUT OFFER')) ?> ▶
+            </button>
+
+            <!-- Todo: add valid tel nunder -->
+            <button
+                class="btn btn-success whatsapp-btn"
+                type="button"
+                onclick="window.open('https://wa.me/4915560629906/?text=Offer%20number:<?= $offer->getOfferNumber()?>', '_blank')">
+                📱 <?= $escaper->escapeHtml(__('WhatsApp')) ?>
+            </button>
+        </div>
+
+        <!-- Products Table -->
+        <?= $block->getChildHtml('offer.view.items') ?>
+
+        <!-- Contact Section -->
+        <div class="offer-contact-section">
+            <div class="contact-info">
+                <div class="contact-avatar">
+                    <img src="<?= $escaper->escapeUrl($block->getSellerFoto()) ?>"
+                         alt="<?= $escaper->escapeHtmlAttr(__('Contact Person')) ?>" />
+                </div>
+                <div class="contact-details">
+                    <h3><?= $escaper->escapeHtml(__('*** Discover the Difference ***')) ?></h3>
+                    <ul>
+                        <li><strong><?= $escaper->escapeHtml(__('Direct Consultation')) ?></strong> <?= $escaper->escapeHtml(__('via WhatsApp or Call:')) ?> <?= $escaper->escapeHtml(__('+49 15560629906')) ?></li>
+                        <li><strong><?= $escaper->escapeHtml(__('Your questions, our quick answers.')) ?></strong></li>
+                        <li><strong><?= $escaper->escapeHtml(__('Simple, fast, uncomplicated.')) ?></strong></li>
+                    </ul>
+                </div>
+
+                <div class="qr-code">
+                    <div class="qr-placeholder">
+                        <!--Todo: Add qr-code-->
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=<?='google.com'?>" />
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Terms and Conditions -->
+        <div class="offer-terms">
+            <h4><?= $escaper->escapeHtml(__('Your Advisor\'s Note:')) ?></h4>
+            <div class="terms-text">
+                <p><?= $escaper->escapeHtml(__('The prices listed at the line item level already include VAT.')) ?></p>
+                <p><?= $escaper->escapeHtml(__('Please note that vouchers cannot be combined with personal offers.')) ?></p>
+                <p><?= $escaper->escapeHtml(__('Before placing your order, we ask you to review the conditions, the items we offer and quantities with your specifications once more.')) ?></p>
+                <p><?= $escaper->escapeHtml(__('Should there be any discrepancies or inconsistencies, please let us know before placing your order.')) ?></p>
+                <p><?= $escaper->escapeHtml(__('We would like to draw your attention to the fact that you are responsible for the accuracy of your information.')) ?></p>
+                <p><?= $escaper->escapeHtml(__('If you have any further questions, please do not hesitate to contact us.')) ?></p>
+                <p><?= $escaper->escapeHtml(__('Thank you and kind regards,')) ?></p>
+                <p><strong><?= $escaper->escapeHtml(__('Your planeo Team')) ?></strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Order Summary -->
+    <?= $block->getChildHtml('offer.view.sidebar') ?>
+</div>
+
+<!-- Modal for offer acceptance strategy -->
+<?= $block->getChildHtml('offer.acceptance.modal') ?>
+
+<style>
+    /* Modal Styles */
+    .offer-strategy-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1000;
+        display: none;
+    }
+
+    .modal-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-content {
+        position: relative;
+        width: 90%;
+        max-width: 600px;
+        margin: 50px auto;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        animation: modalFadeIn 0.3s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        padding: 20px;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        font-size: 20px;
+        color: #333;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #999;
+        transition: color 0.2s;
+    }
+
+    .modal-close:hover {
+        color: #333;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .modal-body p {
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 16px;
+        color: #555;
+    }
+
+    .strategy-options {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .strategy-option {
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .strategy-option:hover {
+        border-color: #ccc;
+        background-color: #f9f9f9;
+    }
+
+    .strategy-option.selected {
+        border-color: #4CAF50;
+        background-color: #f1f8e9;
+    }
+
+    .option-content {
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .option-content h4 {
+        margin: 0 0 5px 0;
+        font-size: 18px;
+        color: #333;
+    }
+
+    .option-content p {
+        margin: 0;
+        font-size: 14px;
+        color: #666;
+    }
+
+    .option-icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 20px;
+        color: #4CAF50;
+        font-weight: bold;
+    }
+
+    .modal-footer {
+        padding: 15px 20px;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .modal-footer button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .modal-footer button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .btn-secondary {
+        background-color: #f5f5f5;
+        color: #333;
+    }
+
+    .btn-secondary:hover {
+        background-color: #e0e0e0;
+    }
+
+    .btn-primary {
+        background-color: #4CAF50;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: #45a049;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .modal-content {
+            width: 95%;
+            margin: 30px auto;
+        }
+
+        .strategy-options {
+            gap: 10px;
+        }
+
+        .option-content {
+            padding: 12px;
+        }
+
+        .option-content h4 {
+            font-size: 16px;
+        }
+
+        .option-content p {
+            font-size: 13px;
+        }
+    }
+
+    /* Product Configuration Styles */
+
+    .product-config-toggle {
+        background: none;
+        border: none;
+        color: #0066cc;
+        cursor: pointer;
+        font-size: 14px;
+        padding: 8px 0;
+        margin-top: 8px;
+        text-align: left;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .product-config-toggle:hover {
+        color: #004499;
+        text-decoration: underline;
+    }
+
+    .product-config-toggle .toggle-icon {
+        display: inline-block;
+        transition: transform 0.2s;
+        font-size: 12px;
+        margin-right: 4px;
+    }
+
+    .product-configuration-row {
+        background-color: #f9f9f9;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .product-configuration-details {
+        padding: 20px;
+        font-size: 14px;
+    }
+
+    .config-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .config-section {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .config-field {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .config-field label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 4px;
+        font-size: 13px;
+    }
+
+    .config-value {
+        color: #555;
+        padding: 8px 12px;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+
+    .availability-info {
+        color: #666;
+        font-size: 12px;
+        margin-top: 4px;
+        font-style: italic;
+    }
+
+    .config-notes {
+        margin-bottom: 20px;
+    }
+
+    .config-note {
+        margin-bottom: 15px;
+    }
+
+    .config-note label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 6px;
+        display: block;
+        font-size: 13px;
+    }
+
+    .note-content {
+        padding: 12px;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        color: #555;
+        line-height: 1.5;
+        white-space: pre-wrap;
+    }
+
+    .config-customization {
+        margin-bottom: 20px;
+    }
+
+    .config-customization h5 {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: #333;
+    }
+
+    .customization-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .customization-table thead {
+        background-color: #f5f5f5;
+    }
+
+    .customization-table th {
+        padding: 10px 12px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 13px;
+        color: #333;
+        border-bottom: 2px solid #ddd;
+    }
+
+    .customization-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e0e0e0;
+        color: #555;
+    }
+
+    .customization-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .customization-table tbody tr:hover {
+        background-color: #fafafa;
+    }
+
+    .config-options {
+        margin-bottom: 20px;
+        padding: 15px;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+
+    .config-option {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .config-option:last-child {
+        margin-bottom: 0;
+    }
+
+    .config-option input[type="checkbox"] {
+        margin-right: 8px;
+        cursor: not-allowed;
+    }
+
+    .config-option label {
+        font-size: 13px;
+        color: #555;
+        cursor: not-allowed;
+    }
+
+    .config-files {
+        margin-bottom: 20px;
+    }
+
+    .config-files h5 {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: #333;
+    }
+
+    .files-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .file-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 12px;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+    }
+
+    .file-item:hover {
+        background-color: #f5f5f5;
+    }
+
+    .file-icon {
+        font-size: 18px;
+        margin-right: 10px;
+    }
+
+    .file-name {
+        flex: 1;
+        color: #333;
+        font-size: 13px;
+    }
+
+    .file-size {
+        color: #999;
+        font-size: 12px;
+        margin-left: 10px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .config-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .product-configuration-details {
+            padding: 15px;
+        }
+
+        .customization-table {
+            font-size: 12px;
+        }
+
+        .customization-table th,
+        .customization-table td {
+            padding: 8px;
+        }
+    }
+
+    /* Animation for smooth expand/collapse */
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .product-configuration-row[style*="table-row"] .product-configuration-details {
+        animation: slideDown 0.3s ease-out;
+    }
+
+    .offer-view-container {
+        display: flex;
+        gap: 30px;
+        margin: 0 auto;
+        padding: 20px;
+        font-family: Arial, sans-serif;
+    }
+
+    .offer-main-content {
+        flex: 2;
+    }
+
+    .offer-sidebar {
+        flex: 1;
+        position: sticky;
+        top: 20px;
+        height: fit-content;
+    }
+
+    .offer-header {
+        background: #f8f8f8;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+    .offer-number-date {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        text-align: right;
+    }
+
+    .offer-seller-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .seller-avatar img {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .offer-action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-success {
+        background: #25d366;
+        color: white;
+    }
+
+    .btn-primary {
+        background: #ffd700;
+        color: #333;
+    }
+
+    .btn-large {
+        padding: 15px 30px;
+        font-size: 16px;
+        width: 100%;
+    }
+
+    .offer-products-table table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 30px;
+    }
+
+    .offer-products-table th,
+    .offer-products-table td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .offer-products-table th {
+        background: #f8f9fa;
+        font-weight: bold;
+    }
+
+    .product-info {
+        display: flex;
+        gap: 15px;
+    }
+
+    .product-image img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 5px;
+    }
+
+    .original-price {
+        text-decoration: line-through;
+        color: #999;
+        display: block;
+    }
+
+    .current-price {
+        color: #e74c3c;
+        font-weight: bold;
+    }
+
+    .price-savings {
+        color: #27ae60;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .savings-amount {
+        font-weight: bold;
+    }
+
+    .order-summary {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .total-amount {
+        font-size: 24px;
+        color: #e74c3c;
+    }
+
+    .payment-methods {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 15px 0;
+    }
+
+    .payment-methods img {
+        height: 30px;
+        width: auto;
+    }
+
+    .service-features .feature {
+        margin: 10px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .checkmark {
+        color: #27ae60;
+        font-weight: bold;
+    }
+
+    .contact-support {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        margin: 20px 0;
+    }
+
+    .support-avatar img {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .summary-table {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .summary-table td {
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .total-row {
+        border-top: 2px solid #333;
+        font-weight: bold;
+    }
+
+    .contact-info {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 20px 0;
+    }
+
+    .qr-code img {
+        width: 100px;
+        height: 100px;
+    }
+
+    .offer-terms {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 20px 0;
+    }
+
+    .terms-text p {
+        margin: 10px 0;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 768px) {
+        .offer-view-container {
+            flex-direction: column;
+            padding: 10px;
+        }
+
+        .offer-action-buttons {
+            flex-direction: column;
+        }
+
+        .product-info {
+            flex-direction: column;
+        }
+
+        .contact-info {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>

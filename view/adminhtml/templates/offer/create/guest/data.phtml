@@ -1,0 +1,43 @@
+<?php
+/** @var OneMoveTwo\Offer\Block\Adminhtml\Offer\Create\Data $block */
+/** @var Magento\Framework\Escaper $escaper */
+
+$symbol = $block->getCurrencySymbol($block->getCurrentCurrencyCode());
+?>
+<div class="page-create-order">
+    <script>
+        require(["Magento_Sales/order/create/form"], function () {
+            order.setCurrencySymbol('<?= $escaper->escapeHtml($symbol) ?>')
+        });
+    </script>
+    <div class="order-details">
+
+        <div id="order-errors" class="order-errors"><?= $block->getChildHtml('errors') ?></div>
+
+        <section id="order-form_account" class="admin__page-section order-account-information">
+            <?= $block->getChildHtml('form_account') ?>
+        </section>
+
+        <section id="order-addresses" class="admin__page-section order-addresses">
+            <div class="admin__page-section-title">
+                <span class="title"><?= $escaper->escapeHtml(__('Address Information')) ?></span>
+            </div>
+            <div class="admin__page-section-content">
+                <div id="order-billing_address" class="admin__page-section-item order-billing-address">
+                    <?= $block->getChildHtml('billing_address') ?>
+                </div>
+                <div id="order-shipping_address" class="admin__page-section-item order-shipping-address">
+                    <?= $block->getChildHtml('shipping_address') ?>
+                </div>
+            </div>
+        </section>
+
+        <section class="quote-actions">
+            <div class="order-totals-actions">
+                <div class="actions">
+                    <?= $block->getButtonHtml('Create Offer', 'order.submit()', 'save primary') ?>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

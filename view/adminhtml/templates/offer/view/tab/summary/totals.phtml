@@ -1,0 +1,46 @@
+<?php
+/** @var OneMoveTwo\Offer\Block\Adminhtml\Offer\View\Totals $block */
+/** @var Magento\Framework\Escaper $escaper */
+?>
+
+<legend class="admin__legend"><span><?= $escaper->escapeHtml(__('Offer Totals')) ?></span></legend>
+<br>
+
+<table class="admin__table-secondary data-table">
+    <tbody>
+    <?= /* @noEscape  */ $block->renderTotals(); ?>
+    <?= /* @noEscape  */ $block->renderTotals('footer'); ?>
+    </tbody>
+</table>
+
+<div class="quote-totals-actions">
+    <div class="actions">
+        <?php if ($block->displaySubmitOfferButton()): ?>
+            <?= $block->getButtonHtml(
+                __('Submit Offer'),
+                'submitOffer()',
+                'save primary submit-offer'
+            ); ?>
+        <?php endif; ?>
+
+        <?= $block->getButtonHtml(
+            __('Preview Offer PDF'),
+            'previewOfferPdf()',
+            'action-default scalable preview-offer-pdf'
+        ); ?>
+
+        <fieldset id="offer-convert" class="admin__fieldset quote-convert">
+            <?= $block->getChildHtml('convert') ?>
+        </fieldset>
+    </div>
+</div>
+
+<script type="text/javascript">
+    function submitOffer() {
+        window.location.href = '<?= $escaper->escapeUrl($block->getSendUrl())?>';
+    }
+
+    function previewOfferPdf() {
+        window.open('<?= $escaper->escapeUrl($block->getPreviewOfferPdfUrl())?>', '_blank');
+    }
+</script>

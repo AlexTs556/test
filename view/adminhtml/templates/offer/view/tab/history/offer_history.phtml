@@ -1,0 +1,193 @@
+<?php
+/** @var \OneMoveTwo\Offer\Block\Adminhtml\Offer\View\Tab\OfferHistory\History $block */
+/** @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer */
+/** @var Magento\Framework\Escaper $escaper */
+?>
+
+<div id="offer_history_block" class="edit-offer-comments">
+    <?php if ($block->canAddComment()): ?>
+        <div class="offer-history-block" id="history_form">
+
+            <div class="admin__field">
+                <label for="history_status" class="admin__field-label"><?= $escaper->escapeHtml(__('Status')) ?></label>
+                <div class="admin__field-control">
+                    <select name="status" id="history_status" class="admin__control-select" <?= !$block->canChangeStatus() ? 'disabled="disabled"' : '' ?>>
+                        <?php foreach ($block->getStatuses() as $_code => $_label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($_code) ?>"
+                                <?php if ($_code == $block->getOffer()->getStatus()): ?> selected="selected"
+                                <?php endif; ?>>
+                                <?= $escaper->escapeHtml($_label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+
+            <div class="admin__field">
+                <label for="history_comment" class="admin__field-label">
+                    <?= $escaper->escapeHtml(__('Comment')) ?>
+                </label>
+                <div class="admin__field-control">
+                    <textarea name="comment"
+                              rows="3"
+                              cols="5"
+                              id="history_comment"
+                              class="admin__control-textarea"></textarea>
+                    <div class="admin__field-note">
+                        <span>
+                            <?= $escaper->escapeHtml(
+                                __('A status change or comment text is required to submit a comment.')
+                            )?>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin__field">
+                <div class="offer-history-comments-options">
+                    <div class="admin__field admin__field-option">
+                        <input name="flags[is_customer_notified]"
+                               type="checkbox"
+                               id="history_notify"
+                               class="admin__control-checkbox"
+                               value="1" />
+                        <label class="admin__field-label" for="history_notify">
+                            <?= $escaper->escapeHtml(__('Notify Customer by Email')) ?>
+                        </label>
+                    </div>
+
+                    <div class="admin__field admin__field-option">
+                        <input name="flags[is_visible_on_front]"
+                               type="checkbox"
+                               id="history_visible"
+                               class="admin__control-checkbox"
+                               value="1" />
+                        <label class="admin__field-label" for="history_visible">
+                            <?= $escaper->escapeHtml(__('Visible on Storefront')) ?>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="offer-history-comments-actions">
+                    <?= $block->getChildHtml('submit_button') ?>
+                </div>
+            </div>
+        </div>
+    <?php endif;?>
+
+    <ul class="note-list" id="offer-history-container">
+        <?php foreach ($block->getHistoryItems() as $_item): ?>
+            <li class="note-list-item">
+            <span class="note-list-date">
+                <?= /* @noEscape */ $block->formatDate($_item->getCreatedAt(), \IntlDateFormatter::MEDIUM) ?>
+            </span>
+                <span class="note-list-time">
+                <?= /* @noEscape */ $block->formatTime($_item->getCreatedAt(), \IntlDateFormatter::MEDIUM) ?>
+            </span>
+                <span class="note-list-status"><?= $escaper->escapeHtml($_item->getStatusLabel()) ?></span>
+                <span class="note-list-customer">
+                <?= $escaper->escapeHtml(__('Customer')) ?>
+                    <?php if ($block->isCustomerNotificationNotApplicable($_item)): ?>
+                        <span class="note-list-customer-notapplicable">
+                        <?= $escaper->escapeHtml(__('Notification Not Applicable')) ?>
+                    </span>
+                    <?php elseif ($_item->getIsCustomerNotified()): ?>
+                        <span class="note-list-customer-notified"><?= $escaper->escapeHtml(__('Notified')) ?></span>
+                    <?php else: ?>
+                        <span class="note-list-customer-not-notified"><?= $escaper->escapeHtml(__('Not Notified')) ?></span>
+                    <?php endif; ?>
+            </span>
+                <?php if ($_item->getComment()): ?>
+                    <div class="note-list-comment">
+                        <?= $escaper->escapeHtml($_item->getComment(), ['b', 'br', 'strong', 'i', 'u', 'a']) ?>
+                    </div>
+                <?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+
+    <?php
+    $offerId = $block->getOfferId();
+    $postUrl = $block->getSubmitUrl();
+
+    $scriptString = <<<script
+require([
+    'jquery',
+    'mage/translate'
+], function($) {
+    'use strict';
+
+    $(document).ready(function() {
+        $('#submit-history-button').on('click', function(e) {
+            e.preventDefault();
+
+            var comment = $('#history_comment').val();
+            var status = $('#history_status').val();
+            var isCustomerNotified = $('#history_notify').is(':checked') ? 1 : 0;
+            var isVisibleOnFront = $('#history_visible').is(':checked') ? 1 : 0;
+
+            // Validate that either status changed or comment provided
+            var currentStatus = '{$escaper->escapeJs($block->getOffer()->getStatus())}';
+            if (!comment && status === currentStatus) {
+                alert($.mage.__('Please enter a comment or change the status.'));
+                return false;
+            }
+
+            // Prepare data for AJAX request
+            var data = {
+                offer_id: {$offerId},
+                comment: comment,
+                status: status,
+                flags: {
+                    is_customer_notified: isCustomerNotified,
+                    is_visible_on_front: isVisibleOnFront
+                }
+            };
+
+
+            //console.log({$postUrl});
+
+            // Send AJAX request
+            $.ajax({
+                url: '{$postUrl}',
+                data: data,
+                type: 'GET',
+                dataType: 'json',
+                showLoader: true,
+                success: function(response) {
+                    console.log(response);
+                    if (response.success) {
+                        // Update the history container with new HTML
+                        $('#offer-history-container').html($(response.html).find('#offer-history-container').html());
+
+                        // Clear the comment field
+                        $('#history_comment').val('');
+
+                        // Show success message
+                        $('<div class="message message-success">' + response.message + '</div>')
+                            .insertBefore('#offer_history_block')
+                            .delay(5000)
+                            .fadeOut(function() { $(this).remove(); });
+                    } else {
+                        // Show error message
+                        $('<div class="message message-error">' + response.message + '</div>')
+                            .insertBefore('#offer_history_block')
+                            .delay(5000)
+                            .fadeOut(function() { $(this).remove(); });
+                    }
+                },
+                error: function() {
+                    // Show network error message
+                    $('<div class="message message-error">' + $.mage.__('An error occurred while processing your request. Please try again.') + '</div>')
+                        .insertBefore('#offer_history_block')
+                        .delay(5000)
+                        .fadeOut(function() { $(this).remove(); });
+                }
+            });
+        });
+    });
+});
+script;
+    ?>
+    <?= /* @noEscape */ $secureRenderer->renderTag('script', [], $scriptString, false) ?>
+</div>

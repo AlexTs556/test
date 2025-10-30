@@ -1,0 +1,68 @@
+<?php
+/** @var OneMoveTwo\Offer\Block\Adminhtml\Offer\View\Tab\OfferSummary $block */
+/** @var Magento\Framework\Escaper $escaper */
+?>
+
+<div class="admin-form-container" id="offer-offer_tab_summary">
+    <div class="form-header">
+        <?= $block->getOffer()->getOfferName() .' | '. $block->getOffer()->getOfferNumber()?>
+    </div>
+
+    <div class="form-content">
+        <!-- Customer and Stats Section -->
+
+        <?= $block->getChildHtml('summary_offer_customer_address') ?>
+
+        <!-- Products Table -->
+
+        <div id="offer-summary_items">
+            <?= $block->getChildHtml('summary_items') ?>
+        </div>
+
+        <!-- Delivery and Payment Section -->
+        <div class="delivery-payment-section">
+            <div class="delivery-info">
+                <div class="info-row">
+                    <div class="info-label"><?= __('Delivery Time')?></div>
+                    <div class="info-value">100 days</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label"><?= __('Delivery Method')?></div>
+                    <div class="info-value">Freight forwarding, curbside delivery</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label"><?= __('Other Notes')?></div>
+                    <div class="info-value"><?= $escaper->escapeHtml($block->getOffer()->getComment())?></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="customer-section">
+
+            <?= $block->getChildHtml('summary_deposit') ?>
+
+            <div class="offer-stats">
+                <div class="stat-line">
+                    <span class="stat-label"><?= __('Aufrufe')?></span>
+                    <span class="stat-value">20x</span>
+                </div>
+                <div class="stat-line">
+                    <a href="<?= $block->escapeUrl($block->getOfferPublicUrl()) ?>" target="_blank">
+                        <?= __('Gast Link')?>
+                    </a>
+                </div>
+                <div class="stat-line">
+                    <a href="<?= $block->escapeUrl($block->getOfferPrivateUrl()) ?>" target="_blank">
+                        <?= __('Privat Link')?>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="offer-summary_totals">
+            <?= $block->getChildHtml('summary_totals') ?>
+        </div>
+    </div>
+</div>
+

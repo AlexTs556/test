@@ -1,0 +1,17 @@
+<?php
+/** @var OneMoveTwo\Offer\Block\Adminhtml\Offer\Create\Customer $block */
+/** @var Magento\Framework\Escaper $escaper */
+?>
+
+<div class="admin__page-section-title">
+    <span class="title"><?= $escaper->escapeHtml($block->getHeaderText()) ?></span>
+    <?php if ($guestCustomerButtonsHtml = $block->getGuestCustomerButtonsHtml()) : ?>
+        <div class="actions"><?= $guestCustomerButtonsHtml ?></div>
+    <?php endif; ?>
+
+    <?php if ($customerButtonsHtml = $block->getNewCustomerButtonsHtml()) : ?>
+        <div class="actions"><?= $customerButtonsHtml ?></div>
+    <?php endif; ?>
+</div>
+
+<?= $block->getChildHtml('', true) ?>

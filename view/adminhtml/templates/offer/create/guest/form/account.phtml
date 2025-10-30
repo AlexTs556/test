@@ -1,0 +1,12 @@
+<?php
+/** @var OneMoveTwo\Offer\Block\Adminhtml\Offer\Create\Form\Account $block */
+/** @var Magento\Framework\Escaper $escaper */
+?>
+
+<div class="admin__page-section-title <?= $escaper->escapeHtmlAttr($block->getHeaderCssClass()) ?>">
+    <span class="title"><?= $escaper->escapeHtml($block->getHeaderText()) ?></span>
+    <div class="actions"></div>
+</div>
+<div id="customer_account_fields" class="admin__page-section-content">
+    <?= $block->getForm()->getHtml() ?>
+</div>

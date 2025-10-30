@@ -1,0 +1,188 @@
+<?php
+/** @var \OneMoveTwo\Offer\Block\Pdf\Offer $block */
+/** @var Magento\Framework\Escaper $escaper */
+$offer = $block->getOffer();
+if (!$offer) {
+    return;
+}
+
+$companyData = $this->getCompanyData();
+$customerData = $block->getCustomerData();
+$offerInfo = $this->getOfferInfo();
+$items = $block->getOfferItems();
+$totals = $block->getTotals();;
+$expiryDate = $offer->getExpiryDate()
+    ? date('F j, Y', strtotime($offer->getExpiryDate()))
+    : date('F j, Y', strtotime('+30 days'));
+
+// Get a shipping method if available
+$shippingMethod = $offer->getShippingMethod();
+$deliveryTime = $shippingMethod
+    ? __('Delivery via %1', $shippingMethod)
+    : __('Delivery time: 5-7 business days from order confirmation');
+
+$notes = [
+    'delivery_time' => $deliveryTime,
+    'payment_terms' => __('Payment terms: Net 30 days'),
+    'valid_until' => __('Quote valid until: %1', $expiryDate)
+];
+?>
+
+<div class="container">
+    <div id="logo"><?= $escaper->escapeHtml($companyData['logo_text']) ?></div>
+
+    <div class="header_address">
+        <?= $escaper->escapeHtml($companyData['name']) ?> • <?= $escaper->escapeHtml($companyData['address']) ?> • <?= $escaper->escapeHtml($companyData['city']) ?><br>
+        <?= __('Phone') ?>: <?= $escaper->escapeHtml($companyData['phone']) ?> •
+        <?= __('Fax') ?>: <?= $escaper->escapeHtml($companyData['fax']) ?> •
+        <?= __('Email') ?>: <?= $escaper->escapeHtml($companyData['email']) ?>
+    </div>
+
+    <div class="customer-info-container">
+        <div class="customer_address">
+            <strong><?= __('Bill To') ?>:</strong><br>
+            <?= $escaper->escapeHtml($customerData['name']) ?><br>
+            <?= $escaper->escapeHtml($customerData['address']) ?><br>
+            <?= $escaper->escapeHtml($customerData['city']) ?><br>
+            <?= $escaper->escapeHtml($customerData['country']) ?>
+        </div>
+
+        <div class="info-section">
+            <div class="info-row">
+                <span class="label"><?= __('Prepared by') ?>:</span>
+                <span class="value"><?= $escaper->escapeHtml($offerInfo['prepared_by']) ?></span>
+            </div>
+            <div class="info-row">
+                <span class="label"><?= __('Offer No') ?>:</span>
+                <span class="value"><?= $escaper->escapeHtml($offerInfo['offer_number']) ?></span>
+            </div>
+            <div class="info-row">
+                <span class="label"><?= __('Date') ?>:</span>
+                <span class="value"><?= $escaper->escapeHtml($offerInfo['date']) ?></span>
+            </div>
+        </div>
+
+        <div class="clear-fix"></div>
+    </div>
+
+    <div class="offer-title"><?= __('Offer') ?> <?= $escaper->escapeHtml($offerInfo['offer_number']) ?></div>
+
+    <div class="greeting">
+        <?= __('Dear Sir or Madam') ?>,<br><br>
+        <?= __('We hereby offer you the following in accordance with your inquiry') ?>:
+    </div>
+
+    <table class="items-table">
+        <thead>
+        <tr>
+            <th><?= __('Item No.') ?></th>
+            <th><?= __('Description') ?></th>
+            <th><?= __('Unit') ?></th>
+            <th><?= __('Qty') ?></th>
+            <th class="text-right"><?= __('Unit Price') ?></th>
+            <th class="text-right"><?= __('Total Price') ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($items as $item): ?>
+            <tr<?php if ($item['deleted']): ?> class="deleted"<?php endif; ?>>
+                <td><?= $escaper->escapeHtml($item['item_no']) ?></td>
+                <td><?= $escaper->escapeHtml($item['description']) ?></td>
+                <td><?= $escaper->escapeHtml($item['unit']) ?></td>
+                <td><?= $escaper->escapeHtml($item['qty']) ?></td>
+                <td class="text-right">
+                    <?php if ($item['unit_price'] !== ''): ?>
+                        <?= $block->formatPrice((float)$item['unit_price']) ?>
+                    <?php endif; ?>
+                </td>
+                <td class="text-right">
+                    <?php if ($item['total_price'] < 0): ?>
+                        -<?= $block->formatPrice(abs((float)$item['total_price'])) ?>
+                    <?php else: ?>
+                        <?= $block->formatPrice((float)$item['total_price']) ?>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        <tr>
+            <td colspan="3" class="border-top"></td>
+            <td colspan="3" class="border-top">
+                <div class="summary-section">
+                    <table class="summary-table">
+                        <tr>
+                            <td><strong><?= __('Subtotal') ?></strong></td>
+                            <td class="text-right"><strong><?= $block->formatPrice($totals['subtotal']) ?></strong></td>
+                        </tr>
+                        <tr>
+                            <td><?= __('Sales Tax') ?> <?= number_format($totals['tax_rate'], 2) ?>%</td>
+                            <td class="text-right"><?= $block->formatPrice($totals['tax_amount']) ?></td>
+                        </tr>
+
+                        <?php if ($totals['deposit_amount'] > 0): ?>
+                            <tr>
+                                <td><strong><?= __('Deposit') ?></strong></td>
+                                <td class="text-right"><strong><?= $block->formatPrice($totals['deposit_amount']) ?></strong></td>
+                            </tr>
+                        <?php endif; ?>
+                        <tr>
+                            <td><strong><?= __('Total') ?></strong></td>
+                            <td class="text-right"><strong><?= $block->formatPrice($totals['total']) ?></strong></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="border-top"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="double-border"></td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="comment-section">
+        <strong><?= __('Notes') ?>:</strong><br>
+        <?= $escaper->escapeHtml($notes['delivery_time']) ?><br>
+        <?= $escaper->escapeHtml($notes['payment_terms']) ?><br>
+        <?= $escaper->escapeHtml($notes['valid_until']) ?>
+    </div>
+
+    <div class="footer">
+        <?= __('We hope our quote meets your requirements and look forward to hearing from you.') ?>
+
+        <div class="qr-code">
+            <div class="qr-placeholder">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=<?='google.com';?>" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Company Footer Block - 4 columns -->
+    <div class="company-footer">
+        <div class="footer-border"></div>
+        <table class="company-footer-table">
+            <tr>
+                <!-- Column 1: Company Info -->
+                <td class="footer-column">
+                    <?= $block->getConfigProvider()->getPdfFooterBlock1()?>
+                </td>
+
+                <!-- Column 2: Contact Info -->
+                <td class="footer-column">
+                    <?= $block->getConfigProvider()->getPdfFooterBlock2()?>
+                </td>
+
+                <!-- Column 3: Tax Info -->
+                <td class="footer-column">
+                    <?= $block->getConfigProvider()->getPdfFooterBlock3()?>
+                </td>
+
+                <!-- Column 4: Bank Info -->
+                <td class="footer-column">
+                    <?= $block->getConfigProvider()->getPdfFooterBlock4()?>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,40 @@
+<?php
+/**
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+
+<div id="offer-strategy-modal" class="offer-strategy-modal" style="display: none;">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><?= $escaper->escapeHtml(__('Your cart already contains items')) ?></h3>
+            <button type="button" class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p><?= $escaper->escapeHtml(__('How would you like to apply the offer?')) ?></p>
+
+            <div class="strategy-options">
+                <div class="strategy-option selected" data-strategy="merge">
+                    <div class="option-content">
+                        <h4><?= $escaper->escapeHtml(__('Merge with cart')) ?></h4>
+                        <p><?= $escaper->escapeHtml(__('Add offer items to your current cart')) ?></p>
+                        <div class="option-icon">✓</div>
+                    </div>
+                </div>
+
+                <div class="strategy-option" data-strategy="overwrite">
+                    <div class="option-content">
+                        <h4><?= $escaper->escapeHtml(__('Replace cart')) ?></h4>
+                        <p><?= $escaper->escapeHtml(__('Remove all items in your cart and replace them with offer items')) ?></p>
+                        <div class="option-icon"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary modal-cancel"><?= $escaper->escapeHtml(__('Cancel')) ?></button>
+            <button type="button" class="btn btn-primary modal-confirm"><?= $escaper->escapeHtml(__('Confirm')) ?></button>
+        </div>
+    </div>
+</div>

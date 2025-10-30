@@ -1,0 +1,165 @@
+<?php
+/** @var OneMoveTwo\Offer\Block\Adminhtml\Offer\View\Tab\OfferInfo $block */
+/** @var Magento\Framework\Escaper $escaper */
+
+$isEditableOffer = $block->isEditable();
+?>
+
+<div class="admin-form-container" id="offer-offer_tab_info">
+    <div class="form-header">
+        <?= __('Offer Information') ?>
+    </div>
+
+    <div class="form-content">
+        <form id="offer_info"
+              action="<?= $escaper->escapeUrl($block->getLoadBlockUrl($block->getOffer()->getEntityId()))?>"
+              data-mage-init='{"offerFormInfo": {
+                  "existingFiles": <?= json_encode($block->getOfferAttachments() ?? []) ?>,
+                  "mediaUrl": "<?= $escaper->escapeUrl($block->getBaseUrl()) ?>pub/media/",
+                  "offerId": <?= (int)$block->getOffer()->getEntityId() ?>,
+                  "ajaxUrl": "<?= $block->getLoadBlockUrl($block->getOffer()->getEntityId())?>"
+              }}'>
+
+            <?= $block->getBlockHtml('formkey') ?>
+
+            <input name="offer[offer_id]" type="hidden" value="<?= (int)$block->getOffer()->getEntityId()?>">
+
+            <!-- Version -->
+            <div class="form-row">
+                <div class="form-label"><?= $escaper->escapeHtml(__('Version')) ?></div>
+                <div class="form-field">
+                    <?php
+                    try {
+                        $currentOffer = $block->getOffer();
+                        $allVersions = $block->getAllVersions();
+                    } catch (\Exception $e) {
+                        $allVersions = [];
+                    }
+                    ?>
+                    <select id="offer-version-selector" name="offer_version" class="form-select form-control-medium">
+                        <?php foreach ($allVersions as $versionOffer): ?>
+                            <option value="<?= (int)$versionOffer->getEntityId() ?>"
+                                <?= $versionOffer->getEntityId() == $currentOffer->getEntityId() ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml(__('Version')) ?> <?= (int)$versionOffer->getVersion() ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <script>
+                        require(['jquery'], function($) {
+                            $('#offer-version-selector').on('change', function() {
+                                var selectedOfferId = $(this).val();
+                                if (selectedOfferId) {
+                                    window.location.href = '<?= $escaper->escapeJs($block->getUrl('offers/offer/view')) ?>entity_id/' + selectedOfferId;
+                                }
+                            });
+                        });
+                    </script>
+                </div>
+            </div>
+
+            <!-- Customer -->
+            <div class="form-row">
+                <div class="form-label"><?= $escaper->escapeHtml(__('Customer')) ?></div>
+                <div class="form-field">
+                    <div class="form-field-inline">
+                        <input type="text"
+                               class="form-control form-control-wide disabled"
+                               value="<?= $escaper->escapeHtml($block->getCustomerName())?>"
+                               readonly>
+                    </div>
+                </div>
+            </div>
+
+            <?= $block->getChildHtml('offer_customer_address') ?>
+
+            <!-- Offer Name -->
+            <div class="form-row">
+                <div class="form-label"><?= $escaper->escapeHtml(__('Offer Name')) ?></div>
+                <div class="form-field">
+                    <input type="text"
+                           name="offer[offer_name]"
+                           id="offer_name"
+                           <?= $isEditableOffer ? '' : 'disabled' ?>
+                           class="form-control form-control-wide"
+                           placeholder="<?= $escaper->escapeHtmlAttr(__('Offer Name')) ?>"
+                           value="<?= $escaper->escapeHtml($block->getOffer()?->getOfferName())?>">
+                </div>
+            </div>
+
+            <!-- Offer Number -->
+            <div class="form-row">
+                <div class="form-label"><?= $escaper->escapeHtml(__('Offer Number')) ?></div>
+                <div class="form-field">
+                    <div class="form-field-inline">
+                        <input type="text"
+                               class="form-control form-control-wide"
+                               name="offer[offer_number]"
+                               id="offer_number"
+                               value="<?= $escaper->escapeHtml($block->getOffer()?->getOfferNumber())?>">
+                        <div class="checkbox-container">
+                            <input type="checkbox" <?= $isEditableOffer ? '' : 'disabled' ?> name="offer[offer_number_auto_generate]" id="auto_generate" checked>
+                            <label for="auto_generate"><?= $escaper->escapeHtml(__('Auto generate')) ?></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sketches - File manager -->
+            <div class="form-row">
+                <div class="form-label"><?= $escaper->escapeHtml(__('Sketches')) ?></div>
+                <div class="form-field">
+                    <div id="offer-info-container" class="file-section">
+                        <div class="file-list">
+                            <!-- Files will be populated through FileManager -->
+                        </div>
+                        <button type="button" class="btn btn-secondary upload-button" <?= $isEditableOffer ? '' : 'disabled' ?>>
+                            <?= $escaper->escapeHtml(__('Upload Files')) ?>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consultant -->
+            <div class="form-row">
+                <div class="form-label"><?= $escaper->escapeHtml(__('Consultant')) ?></div>
+                <div class="form-field">
+                    <input type="text"
+                           name="offer[consultant]"
+                           class="form-control form-control-wide disabled"
+                           value="<?= $escaper->escapeHtml($block->getCurrentAdminName())?>"
+                           readonly>
+                </div>
+            </div>
+
+            <!-- Consultant Comment -->
+            <div class="form-row">
+                <div class="form-label"><?= $escaper->escapeHtml(__('Consultant Comment')) ?></div>
+                <div class="form-field">
+                    <textarea name="offer[comment]"
+                              <?= $isEditableOffer ? '' : 'disabled' ?>
+                              class="form-control form-control-wide textarea-large"
+                              placeholder="<?= $escaper->escapeHtmlAttr(__('Comment')) ?>"><?= $escaper->escapeHtml($block->getOffer()->getComment())?></textarea>
+                </div>
+            </div>
+
+            <!-- Expiry Date -->
+            <div class="form-row">
+                <div class="form-label"><?= $escaper->escapeHtml(__('Expiry Date')) ?></div>
+                <div class="form-field">
+                    <input type="datetime-local"
+                           name="offer[expiry_date]"
+                           <?= $isEditableOffer ? '' : 'disabled' ?>
+                           class="form-control datetime-input"
+                           value="<?= $escaper->escapeHtml($block->getOffer()->getExpiryDate())?>">
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary" data-continue="true" <?= $isEditableOffer ? '' : 'disabled' ?>>
+                    <?= $escaper->escapeHtml(__('Save and Continue')) ?>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

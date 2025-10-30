@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+
+    <preference for="OneMoveTwo\Offer\Api\Data\OfferInterface" type="OneMoveTwo\Offer\Model\Data\Offer"/>
+    <preference for="OneMoveTwo\Offer\Api\Data\OfferItemInterface" type="OneMoveTwo\Offer\Model\Data\OfferItem"/>
+    <preference for="OneMoveTwo\Offer\Api\Data\OfferHistoryInterface" type="OneMoveTwo\Offer\Model\Data\OfferHistory"/>
+    <preference for="OneMoveTwo\Offer\Api\Data\OfferAttachmentInterface" type="OneMoveTwo\Offer\Model\Data\OfferAttachment"/>
+    <preference for="OneMoveTwo\Offer\Api\Data\OfferItemAttachmentInterface" type="OneMoveTwo\Offer\Model\Data\OfferItemAttachment"/>
+
+    <preference for="OneMoveTwo\Offer\Api\OfferRepositoryInterface" type="OneMoveTwo\Offer\Model\OfferRepository"/>
+    <preference for="OneMoveTwo\Offer\Api\OfferItemRepositoryInterface" type="OneMoveTwo\Offer\Model\OfferItemRepository"/>
+    <preference for="OneMoveTwo\Offer\Api\OfferHistoryRepositoryInterface" type="OneMoveTwo\Offer\Model\OfferHistoryRepository"/>
+
+    <preference for="OneMoveTwo\Offer\Api\OfferAttachmentRepositoryInterface" type="OneMoveTwo\Offer\Model\Repository\OfferAttachmentRepository"/>
+    <preference for="OneMoveTwo\Offer\Api\OfferItemAttachmentRepositoryInterface" type="OneMoveTwo\Offer\Model\Repository\OfferItemAttachmentRepository"/>
+
+    <preference for="OneMoveTwo\Offer\Api\OfferManagementInterface" type="OneMoveTwo\Offer\Service\OfferManagementService"/>
+
+    <preference for="OneMoveTwo\Offer\Api\Data\OfferDepositInterface" type="OneMoveTwo\Offer\Model\Data\OfferDeposit"/>
+    <preference for="OneMoveTwo\Offer\Api\OfferDepositRepositoryInterface" type="OneMoveTwo\Offer\Model\OfferDepositRepository"/>
+
+    <preference for="OneMoveTwo\Offer\Api\OfferItemAttachmentManagementInterface" type="OneMoveTwo\Offer\Service\OfferItemAttachmentManagement"/>
+    <preference for="OneMoveTwo\Offer\Api\OfferItemManagementInterface" type="OneMoveTwo\Offer\Service\OfferItemManagement"/>
+    <preference for="OneMoveTwo\Offer\Api\OfferCartManagementInterface" type="OneMoveTwo\Offer\Model\OfferCartManagement"/>
+
+    <virtualType name="OfferItemFileUploadService" type="OneMoveTwo\Offer\Service\FileUploadService">
+        <arguments>
+            <argument name="uploadDir" xsi:type="string">offer_items/attachments</argument>
+        </arguments>
+    </virtualType>
+    <type name="OneMoveTwo\Offer\Service\OfferItemAttachmentManagement">
+        <arguments>
+            <argument name="fileUploadService" xsi:type="object">OfferItemFileUploadService</argument>
+        </arguments>
+    </type>
+
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="offers_offer_grid_data_source" xsi:type="string">OneMoveTwo\Offer\Model\ResourceModel\Offer\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <virtualType name="OneMoveTwo\Offer\Model\ResourceModel\Offer\Grid\Collection"
+                 type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">onemovetwo_offers</argument>
+            <argument name="resourceModel" xsi:type="string">OneMoveTwo\Offer\Model\ResourceModel\Offer</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Quote Extension Attributes Plugin -->
+    <type name="Magento\Quote\Model\Quote">
+        <plugin name="offer_deposit_quote_extension_attributes"
+                type="OneMoveTwo\Offer\Plugin\Quote\ExtensionAttributes"/>
+    </type>
+
+</config>

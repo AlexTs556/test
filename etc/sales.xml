@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Sales:etc/sales.xsd">
+
+    <!-- Quote totals configuration -->
+    <section name="quote">
+        <group name="totals">
+            <item name="deposit" instance="OneMoveTwo\Offer\Model\Quote\Address\Total\Deposit" sort_order="90"/>
+        </group>
+    </section>
+
+    <!-- Order totals configuration -->
+    <!--<section name="order">
+        <group name="totals">
+            <item name="deposit" instance="OneMoveTwo\Offers\Model\Order\Total\Deposit" sort_order="999"/>
+        </group>
+    </section> -->
+</config>

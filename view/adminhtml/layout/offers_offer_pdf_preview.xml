@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd"
+      layout="empty">
+
+    <head>
+        <title>Offer PDF</title>
+        <css src="OneMoveTwo_Offer::css/pdf/offer.css"/>
+    </head>
+
+    <body>
+        <container name="pdf.content">
+            <block class="OneMoveTwo\Offer\Block\Pdf\Offer"
+                   name="offer.pdf.preview"
+                   template="OneMoveTwo_Offer::offer/view/pdf/preview_offer.phtml"/>
+        </container>
+    </body>
+</page>

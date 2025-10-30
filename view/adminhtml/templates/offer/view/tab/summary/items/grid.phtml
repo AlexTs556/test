@@ -1,0 +1,222 @@
+<?php
+/** @var Magento\Framework\Escaper $escaper */
+/** @var OneMoveTwo\Offer\Block\Adminhtml\Offer\View\Items\Grid $block */
+/** @var Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer */
+/** @var Magento\Catalog\Helper\Data $catalogHelper */
+
+$catalogHelper = $block->getData('catalogHelper');
+?>
+
+<?php $items = $block->getItems() ?>
+<?php if (empty($items)): ?>
+    <div id="offer-items_grid">
+        <div class="admin__table-wrapper">
+            <table class="data-table admin__table-primary order-tables">
+                <?= $block->getChildHtml('summary_items_grid_thead') ?>
+                <tbody>
+                <tr class="even">
+                    <td class="empty-text" colspan="100"><?= $block->escapeHtml(__('No ordered items')) ?></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+<?php else: ?>
+    <div class="admin__table-wrapper" id="offer-items_grid">
+        <table class="data-table admin__table-primary order-tables">
+
+            <?= $block->getChildHtml('summary_items_grid_thead') ?>
+
+            <?php $i = 0 ?>
+            <?php foreach ($items as $item): $i++ ?>
+                <?php
+                    $itemData = $block->prepareOfferItemData($item);
+                ?>
+                <tbody class="<?= /* @noEscape */ ($i%2) ? 'even' : 'odd' ?>">
+                <tr class="<?= !empty($itemConfiguration) ? 'item-has-configuration' : '' ?>">
+                    <td class="col-thumbnail">
+                        <img src="<?= $escaper->escapeUrl($block->getProductImageUrl($item->getProduct())); ?>" alt=""/>
+                    </td>
+
+                    <td class="col-product">
+                            <span id="order_item_<?= (int) $item->getId() ?>_title">
+                                <?= $block->escapeHtml($itemData['name']) ?>
+                                <?php if (!empty($itemConfiguration)): ?>
+                                    <span class="configured-indicator" title="<?= $escaper->escapeHtmlAttr(__('Item has custom configuration')) ?>">⚙</span>
+                                <?php endif; ?>
+                            </span>
+                        <div class="product-sku-block">
+                            <span><?= $block->escapeHtml(__('SKU')) ?>:</span>
+                            <?= /* @noEscape */ implode(
+                                '<br />',
+                                $catalogHelper->splitSku($block->escapeHtml($itemData['sku']))
+                            ) ?>
+                        </div>
+
+                        <!-- Show additional information if configuration exists -->
+                        <?php if (!empty($itemConfiguration)): ?>
+                            <div class="configuration-summary">
+                                <?php if (!empty($itemData['customer_note'])): ?>
+                                    <div class="config-note customer-note">
+                                        <strong><?= $escaper->escapeHtml(__('Customer Note')) ?>:</strong>
+                                        <?= $escaper->escapeHtml(substr($itemData['customer_note'], 0, 100)) ?>
+                                        <?php if (strlen($itemData['customer_note']) > 100): ?>...<?php endif; ?>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php if (!empty($itemData['customization'])): ?>
+                                    <div class="config-customization">
+                                        <strong><?= $escaper->escapeHtml(__('Customizations')) ?>:</strong>
+                                        <?= $escaper->escapeHtml(count($itemData['customization']) . ' ' . __('items')) ?>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php if (!empty($itemData['existing_files'])): ?>
+                                    <div class="config-files">
+                                        <strong><?= $escaper->escapeHtml(__('Files')) ?>:</strong>
+                                        <?= $escaper->escapeHtml(count($itemData['existing_files']) . ' ' . __('attached')) ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+                    </td>
+
+                    <td class="col-price">
+                        <?= /* @noEscape */ $block->formatPrice(sprintf("%.2f", $itemData['price'])) ?>
+                    </td>
+
+                    <td class="col-qty">
+                        <?= (float) $itemData['qty'] ?>
+                    </td>
+
+                    <td class="col-price col-row-subtotal">
+                        <?= $block->getTotalAmountWithoutDiscount($item) ?>
+                    </td>
+
+                    <td class="col-discount col-price">
+                        <?= /* @noEscape */ $block->formatPrice(-$item->getTotalDiscountAmount()) ?>
+                    </td>
+
+                    <td class="col-price col-row-subtotal">
+                        <?= $block->formatPrice($block->getTotalAmount($item)) ?>
+                    </td>
+
+                    <td class="col-setup col-row-setup">
+                        <a href="javascript:void(0)"
+                           class="action-view-item"
+                           data-item-data='<?= $escaper->escapeHtml(json_encode($itemData)) ?>'>
+                            <?php if (!empty($itemConfiguration)): ?>
+                                <?= $escaper->escapeHtml(__('View Configuration')) ?>
+                            <?php else: ?>
+                                <?= $escaper->escapeHtml(__('View Details')) ?>
+                            <?php endif; ?>
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            <?php endforeach; ?>
+        </table>
+    </div>
+
+    <script>
+        require(['jquery', 'mage/mage'], function ($) {
+            $(document).on('click', '.action-view-item', function (e) {
+                e.preventDefault();
+
+                // Get item data from data attribute
+                var itemData = $(this).data('item-data');
+
+                if (!itemData) {
+                    alert('<?= $escaper->escapeJs(__('No item data found')) ?>');
+                    return;
+                }
+
+                console.log('Opening view popup with item data:', itemData);
+
+                // Initialize popup in view mode
+                var $popup = $('#custom-options-popup');
+
+
+
+                if (!$popup.length) {
+                    console.error('Configure popup not found');
+                    return;
+                }
+
+                // Update popup configuration for view mode
+                var currentConfig = $popup.data('mage-productConfigurePopup');
+                if (currentConfig) {
+                    // Destroy existing widget
+                    $popup.productConfigurePopup('destroy');
+                }
+
+                // Create a NEW instance with actual item data
+                require(['OneMoveTwo_Offer/js/offer/product-configure-popup'], function() {
+                    $popup.productConfigurePopup({
+                        mode: 'view',
+                        itemData: itemData,
+                        readOnly: true,
+                    });
+
+                    // Open popup
+                    $popup.productConfigurePopup('openModal');
+                });
+            });
+        });
+    </script>
+
+    <style>
+        /* Styles for Summary grid */
+        .item-has-configuration {
+            background-color: #f8fffa;
+        }
+
+        .configured-indicator {
+            color: #28a745;
+            font-weight: bold;
+            margin-left: 5px;
+            font-size: 16px;
+        }
+
+        .configuration-summary {
+            margin-top: 8px;
+            padding: 6px 8px;
+            background: #f0f8ff;
+            border-radius: 3px;
+            font-size: 12px;
+            border-left: 3px solid #007bdb;
+        }
+
+        .configuration-summary .config-note,
+        .configuration-summary .config-customization,
+        .configuration-summary .config-files {
+            margin-bottom: 4px;
+        }
+
+        .configuration-summary .config-note:last-child,
+        .configuration-summary .config-customization:last-child,
+        .configuration-summary .config-files:last-child {
+            margin-bottom: 0;
+        }
+
+        .customer-note {
+            color: #666;
+            font-style: italic;
+        }
+
+        .action-view-item {
+            color: #007bdb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .action-view-item:hover {
+            text-decoration: underline;
+        }
+
+        .item-has-configuration .action-view-item {
+            color: #28a745;
+        }
+    </style>
+
+<?php endif; ?>

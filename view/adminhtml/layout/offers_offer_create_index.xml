@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="sales_order_create_index"/>
+    <body>
+        <referenceBlock name="content">
+            <block class="OneMoveTwo\Offer\Block\Adminhtml\Offer\Create" name="order_content">
+                <block class="OneMoveTwo\Offer\Block\Adminhtml\Offer\Create\Form" template="OneMoveTwo_Offer::offer/create/form.phtml" name="offer_create_form" as="form">
+                    <block class="Magento\Sales\Block\Adminhtml\Order\Create\Messages" name="message"/>
+                    <!-- First step -->
+                    <block class="OneMoveTwo\Offer\Block\Adminhtml\Offer\Create\Customer" template="OneMoveTwo_Offer::offer/create/customer/abstract.phtml" name="customer.grid.container"/>
+
+                    <!-- Second step -->
+                    <block class="Magento\Sales\Block\Adminhtml\Order\Create\Store" template="Magento_Sales::order/create/abstract.phtml" name="store">
+                        <block class="Magento\Sales\Block\Adminhtml\Order\Create\Store\Select" template="Magento_Sales::order/create/store/select.phtml" name="select"/>
+                    </block>
+
+                    <!-- Third step -->
+                    <block class="OneMoveTwo\Offer\Block\Adminhtml\Offer\Create\Data" template="OneMoveTwo_Offer::offer/create/data.phtml" name="data">
+                        <block class="OneMoveTwo\Offer\Block\Adminhtml\Offer\Create\Form\Account" template="Magento_Sales::order/create/form/account.phtml" name="form_account"/>
+                        <block class="OneMoveTwo\Offer\Block\Adminhtml\Offer\Create\Shipping\Address" template="Magento_Sales::order/create/form/address.phtml" name="shipping_address">
+                            <arguments>
+                                <argument name="customerAddressFormatter" xsi:type="object">Magento\Sales\ViewModel\Customer\AddressFormatter</argument>
+                                <argument name="customerAddressCollection" xsi:type="object">Magento\Customer\Model\ResourceModel\Address\Collection</argument>
+                                <argument name="customerAddressCollectionAttributeFilter" xsi:type="object">Magento\Sales\ViewModel\Customer\Address\AddressAttributeFilter</argument>
+                            </arguments>
+                        </block>
+                        <block class="OneMoveTwo\Offer\Block\Adminhtml\Offer\Create\Billing\Address" template="Magento_Sales::order/create/form/address.phtml" name="billing_address">
+                            <arguments>
+                                <argument name="customerAddressFormatter" xsi:type="object">Magento\Sales\ViewModel\Customer\AddressFormatter</argument>
+                                <argument name="customerAddressCollection" xsi:type="object">Magento\Customer\Model\ResourceModel\Address\Collection</argument>
+                                <argument name="customerAddressCollectionAttributeFilter" xsi:type="object">Magento\Sales\ViewModel\Customer\Address\AddressAttributeFilter</argument>
+                            </arguments>
+                        </block>
+                        <block class="Magento\Sales\Block\Adminhtml\Order\Create\Shipping\Method" template="Magento_Sales::order/create/abstract.phtml" name="shipping_method">
+                            <block class="Magento\Sales\Block\Adminhtml\Order\Create\Shipping\Method\Form"
+                                   template="OneMoveTwo_Offer::offer/create/shipping/method/form.phtml" name="order_create_shipping_form" as="form"/>
+                        </block>
+                    </block>
+                </block>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

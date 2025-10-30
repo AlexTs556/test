@@ -1,0 +1,55 @@
+<?php
+/**
+ * @var \OneMoveTwo\Offer\Block\Adminhtml\Offer\View\Tab\Summary\Deposit $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+$offer = $block->getOffer();
+$depositAmount = $block->getOfferDepositAmount();
+$saveUrl = $block->getSaveDepositUrl();
+?>
+
+<div id="deposit-summary-block"
+     class="admin__fieldset"
+     data-mage-init='{"offerDeposit": {
+        "saveUrl": "<?= $escaper->escapeUrl($saveUrl) ?>",
+        "entityId": "<?= $escaper->escapeHtmlAttr($offer->getEntityId()) ?>"
+     }}'>
+
+
+    <div class="admin__fieldset-wrapper-title">
+        <strong class="admin__fieldset-wrapper-title-text"><?= $escaper->escapeHtml(__('Deposit Information')) ?></strong>
+    </div>
+
+    <div data-role="deposit-content" class="admin__fieldset-wrapper-content">
+        <div class="admin__field admin__field-option">
+            <label for="deposit_amount" class="admin__field-label">
+                <span><?= $escaper->escapeHtml(__('Deposit Amount')) ?></span>
+            </label>
+            <div class="admin__field-control">
+                <input type="number"
+                       id="deposit_amount"
+                       name="deposit_amount"
+                       class="admin__control-text"
+                       value="<?= $escaper->escapeHtml($depositAmount) ?>"
+                       step="0.01"
+                       min="0"
+                       data-auto-save="false" />
+                <span class="admin__field-note">
+                    <?= $escaper->escapeHtml(__('Enter the deposit amount for this offer')) ?>
+                </span>
+            </div>
+        </div>
+
+        <div class="admin__field admin__field-option">
+            <div class="admin__field-control">
+                <button type="button"
+                        id="save-deposit-btn"
+                        class="action-secondary"
+                        title="<?= $escaper->escapeHtmlAttr(__('Save Deposit Amount')) ?>">
+                    <span><?= $escaper->escapeHtml(__('Save Deposit')) ?></span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

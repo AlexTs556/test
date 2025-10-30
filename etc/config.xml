@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <carriers>
+            <offer_shipping>
+                <active>1</active>
+                <model>OneMoveTwo\Offer\Model\Carrier\OfferShipping</model>
+                <title>Offer Delivery</title>
+                <method_title>Offer Delivery</method_title>
+                <sort_order>100</sort_order>
+                <sallowspecific>0</sallowspecific>
+            </offer_shipping>
+        </carriers>
+    </default>
+</config>
